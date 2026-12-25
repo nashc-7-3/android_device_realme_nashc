@@ -1,0 +1,32 @@
+//
+// SPDX-FileCopyrightText: 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "android.hardware.camera.provider-service.nashc_torch",
+    relative_install_path: "hw",
+    vendor: true,
+    init_rc: ["android.hardware.camera.provider-service.nashc_torch.rc"],
+    vintf_fragments: ["android.hardware.camera.provider-service.nashc_torch.xml"],
+    srcs: ["service.cpp"],
+    shared_libs: [
+        "android.hardware.camera.common-V1-ndk",
+        "android.hardware.camera.device-V1-ndk",
+        "android.hardware.camera.provider-V1-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "libcamera_metadata",
+        "libcutils",
+        "libfmq",
+        "liblog",
+        "libsync",
+        "libui",
+        "libutils",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}

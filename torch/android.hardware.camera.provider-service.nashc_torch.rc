@@ -1,0 +1,8 @@
+service vendor.camera.provider-nashc-torch /vendor/bin/hw/android.hardware.camera.provider-service.nashc_torch
+    interface aidl android.hardware.camera.provider.ICameraProvider/internal/0
+    class hal
+    user cameraserver
+    group system camera
+    ioprio rt 4
+    capabilities SYS_NICE
+    task_profiles CameraServiceCapacity
