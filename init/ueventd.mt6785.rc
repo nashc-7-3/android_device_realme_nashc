@@ -28,6 +28,7 @@
 /dev/block/by-name/boot_para 0640    root    system
 
 /dev/block/by-name/oplusreserve1 0660 system system
+/dev/block/by-name/opporeserve1  0660 system system
 
 # OTP
 /dev/otp                  0660   system     system
@@ -41,6 +42,7 @@
 # BT
 /dev/stpbt                0660   bluetooth  bluetooth
 /dev/fw_log_bt            0660   bluetooth  bluetooth
+/dev/rfkill               0660   bluetooth  bluetooth
 
 # Charger
 /sys/class/oplus_chg/*  mmi_charging_enable    0660    system  system
@@ -93,6 +95,7 @@
 /dev/log/ksystem          0600   root       log
 
 /dev/ccci*                0660   radio      radio
+/dev/wwan0at0             0600   radio      radio
 /dev/ttyC*                0660   radio      radio
 /sys/kernel/ccci          modem_info   0644   radio       radio
 /sys/kernel/ccci          md1_postfix  0644   radio       radio
@@ -143,6 +146,10 @@
 # Change ION driver permission
 /dev/ion                  0666   system     graphics
 
+# Mainline DRM & dma-buf heaps
+/dev/dri/*                0666   system     graphics
+/dev/dma_heap/*           0666   system     system
+
 #touch
 /dev/touch                0660   root       system
 /dev/hotknot              0660   root       system
@@ -155,4 +162,9 @@
 /dev/ttyACM0              0660   radio      radio
 
 # V4L2 devices
-/dev/video*               0660   camera     system
+/dev/video*               0660   cameraserver camera
+
+/dev/iio:device*          0660   system     system
+/sys/devices/platform/sensorhub/iio:device* buffer/enable 0660 system system
+/sys/devices/platform/sensorhub/iio:device* sampling_frequency 0660 system system
+/sys/devices/platform/sensorhub/iio:device* scan_elements/*_en 0660 system system

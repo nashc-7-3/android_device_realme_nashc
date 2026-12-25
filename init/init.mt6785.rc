@@ -26,6 +26,12 @@ on fs
     symlink /dev/block/sdb /dev/block/platform/11270000.ufshci/by-name/preloader_backup
     symlink /dev/block/sda /dev/block/by-name/preloader
     symlink /dev/block/sdb /dev/block/by-name/preloader_backup
+    symlink /dev/block/by-name/opporeserve1 /dev/block/by-name/oplusreserve1
+    symlink /dev/block/by-name/opporeserve2 /dev/block/by-name/oplusreserve2
+
+    # Alias mainline system dmabuf heap for MTK Codec2/DMABUFHEAPS callers
+    symlink /dev/dma_heap/system /dev/dma_heap/mtk_mm
+    symlink /dev/dma_heap/system /dev/dma_heap/mtk_mm-uncached
 
     # Early mount required partitions.
     mount_all /vendor/etc/fstab.mt6785 --early
@@ -34,7 +40,8 @@ on late-fs
     # Mount RW partitions which need run fsck
     mount_all /vendor/etc/fstab.mt6785 --late
 
-on post-fs-data
+# The modem requests calibration during HS1, before userdata is ready.
+on post-fs
     chown system system /mnt/vendor/nvcfg
     chmod 0771 /mnt/vendor/nvcfg
     restorecon_recursive /mnt/vendor/nvcfg
@@ -51,6 +58,13 @@ on post-fs-data
     # Set SELinux security contexts on upgrade or policy update.
     restorecon_recursive /mnt/vendor/nvdata
 
+    # Start here, before late-fs. A new trigger would be queued behind boot
+    # and can run after the MD1 handshake timeout on slow boots.
+    mkdir /mnt/vendor/nashc-modem 0700 system system
+    mount tmpfs tmpfs /mnt/vendor/nashc-modem nosuid nodev noexec rw size=128m,mode=0700,uid=1000,gid=1000,rootcontext=u:object_r:nashc_modem_tmpfs:s0
+    start vendor.nashc-modem
+
+on post-fs-data
     # Create cct mount point
     mkdir /mnt/vendor/cct
     chown root system /mnt/vendor/cct
@@ -151,9 +165,9 @@ on post-fs-data
     chmod 0660 /dev/vcu
     chown media system /dev/vcu
     chmod 0660 /dev/video0
-    chown media system /dev/video0
+    chown cameraserver camera /dev/video0
     chmod 0660 /dev/video1
-    chown media system /dev/video1
+    chown cameraserver camera /dev/video1
     mkdir /data/vendor/vcodec 0777 media system
     mkdir /data/vendor/vcodec/log 0770 media system
     mkdir /data/vendor/vcodec/in 0770 media system
@@ -210,7 +224,11 @@ on post-fs-data
     chmod 0660 /dev/gz_kree
     chown system camera /dev/gz_kree
 
-    # Camera
+    # Camera / Torch
+    chown system camera /sys/class/leds/white:flash-1/brightness
+    chmod 0664 /sys/class/leds/white:flash-1/brightness
+    chown system camera /sys/class/leds/white:flash-2/brightness
+    chmod 0664 /sys/class/leds/white:flash-2/brightness
     chmod 0660 /dev/camera-sysram
     chmod 0660 /dev/camera-isp
     chmod 0660 /dev/camera-dip
@@ -301,25 +319,11 @@ on post-fs-data
     setprop vold.post_fs_data_done 1
 
 on boot
-    # LEDs
-    chmod 0664 /sys/class/leds/lcd-backlight/brightness
-    chown system system /sys/class/leds/lcd-backlight/brightness
-    chmod 0664 /sys/class/leds/red/brightness
-    chown system system /sys/class/leds/red/brightness
-    chmod 0664 /sys/class/leds/green/brightness
-    chown system system /sys/class/leds/green/brightness
-    chmod 0664 /sys/class/leds/blue/brightness
-    chown system system /sys/class/leds/blue/brightness
-
-    chown root   radio  /sys/class/leds/lcd-backlight/duty
-    chown root   radio  /sys/class/leds/lcd-backlight/div
-    chown system system /sys/class/leds/lcd-backlight/trigger
-    chown system system /sys/class/leds/button-backlight/trigger
-    chown system system /sys/class/leds/keyboard-backlight/trigger
-    chown system system /sys/class/leds/jogball-backlight/trigger
-    chown system system /sys/class/leds/red/trigger
-    chown system system /sys/class/leds/green/trigger
-    chown system system /sys/class/leds/blue/trigger
+    # The DSI panel exposes a standard Linux backlight.
+    chown system system /sys/class/backlight/ams643xy04/brightness
+    chmod 0644 /sys/class/backlight/ams643xy04/brightness
+    chown system system /sys/class/backlight/ams643xy04/bl_power
+    chmod 0644 /sys/class/backlight/ams643xy04/bl_power
 
     # PPM
     chown system system /proc/ppm/mode
@@ -376,8 +380,41 @@ on boot
     chmod 660 /dev/ttyGS1
     chown system radio /dev/ttyGS1
 
+    # Vibrator LED sysfs permissions for MediaTek AIDL vibrator HAL
+    chown system system /sys/class/leds/vibrator/state
+    chown system system /sys/class/leds/vibrator/duration
+    chown system system /sys/class/leds/vibrator/activate
+    chmod 0664 /sys/class/leds/vibrator/state
+    chmod 0664 /sys/class/leds/vibrator/duration
+    chmod 0664 /sys/class/leds/vibrator/activate
+
     # Disable serial console
     stop console
+
+    # Stop video/agps daemons not wired up on mainline yet
+    setprop persist.vendor.vilte_support 0
+    stop vtservice
+    stop vtservice_hidl
+    stop agpsd
+
+# Start MTK serial muxer once MD1 reaches ready state
+on property:vendor.volte_md_status=ready
+    start vendor.gsm0710muxd
+
+on property:vendor.volte_md_status=reset
+    stop vendor.gsm0710muxd
+
+on property:vendor.volte_md_status=exception
+    stop vendor.gsm0710muxd
+
+on property:init.svc.vtservice=running
+    stop vtservice
+
+on property:init.svc.vtservice_hidl=running
+    stop vtservice_hidl
+
+on property:init.svc.agpsd=running
+    stop agpsd
 
 on property:vold.decrypt=trigger_restart_min_framework
     start nvram_daemon
@@ -385,5 +422,6 @@ on property:vold.decrypt=trigger_restart_min_framework
 on property:vold.decrypt=trigger_restart_framework
     start nvram_daemon
 
-on property:sys.boot_completed=1
-    restart android-hardware-media-c2-hal-1-2
+# Disabled for mainline bring-up (MTK C2 HAL hits SIGSYS without MTK VCODEC/seccomp)
+# on property:sys.boot_completed=1
+#     restart android-hardware-media-c2-hal-1-2

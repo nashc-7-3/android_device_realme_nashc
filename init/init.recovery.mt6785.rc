@@ -3,6 +3,8 @@ on init
     setprop sys.usb.configfs 1
 
 on fs
+    # The mainline UFS DTB is not complete yet; these are diagnostics only.
+    write /proc/sys/kernel/printk "7 4 1 7"
     wait /dev/block/sda
     wait /dev/block/sdb
 
@@ -10,3 +12,8 @@ on fs
     symlink /dev/block/sdb /dev/block/platform/11270000.ufshci/by-name/preloader_backup
     symlink /dev/block/sda /dev/block/by-name/preloader
     symlink /dev/block/sdb /dev/block/by-name/preloader_backup
+
+# Recovery goes straight to init without Android's ShutdownThread.
+on shutdown && property:ro.debuggable=1
+    write /dev/kmsg "nashc: Recovery init entered shutdown"
+    write /sys/module/kernel/parameters/initcall_debug Y
