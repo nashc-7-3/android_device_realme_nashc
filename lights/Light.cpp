@@ -7,46 +7,12 @@
 
 #include <fstream>
 
-#define LCD_LED         "/sys/class/leds/lcd-backlight/"
+#define PANEL_BACKLIGHT "/sys/class/backlight/ams643xy04/"
 
 #define BRIGHTNESS      "brightness"
 #define MAX_BRIGHTNESS  "max_brightness"
 
 namespace {
-/*
- * Write value to path and close file.
- */
-static void set(std::string path, std::string value) {
-    std::ofstream file(path);
-
-    if (!file.is_open()) {
-        LOG(WARNING) << "failed to write " << value.c_str() << " to " << path.c_str();
-        return;
-    }
-
-    file << value;
-}
-
-static void set(std::string path, int value) {
-    set(path, std::to_string(value));
-}
-
-/*
- * Read max brightness from path and close file.
- */
-static int getMaxBrightness(std::string path) {
-    std::ifstream file(path);
-    int value;
-
-    if (!file.is_open()) {
-        LOG(WARNING) << "failed to read from " << path.c_str();
-        return 0;
-    }
-
-    file >> value;
-    return value;
-}
-
 static uint32_t getBrightness(const HwLightState& state) {
     uint32_t alpha, red, green, blue;
 
@@ -82,9 +48,21 @@ static inline uint32_t getScaledBrightness(const HwLightState& state, uint32_t m
     return scaleBrightness(getBrightness(state), maxBrightness);
 }
 
-static void handleBacklight(const HwLightState& state) {
-    uint32_t brightness = getScaledBrightness(state, getMaxBrightness(LCD_LED MAX_BRIGHTNESS));
-    set(LCD_LED BRIGHTNESS, brightness);
+static bool handleBacklight(const HwLightState& state) {
+    std::ifstream maxFile(PANEL_BACKLIGHT MAX_BRIGHTNESS);
+    int maxBrightness = 0;
+    if (!(maxFile >> maxBrightness) || maxBrightness <= 0) {
+        LOG(ERROR) << "Cannot read " PANEL_BACKLIGHT MAX_BRIGHTNESS;
+        return false;
+    }
+    std::ofstream brightness(PANEL_BACKLIGHT BRIGHTNESS);
+    brightness << getScaledBrightness(state, maxBrightness);
+    brightness.close();
+    if (!brightness) {
+        LOG(ERROR) << "Cannot set " PANEL_BACKLIGHT BRIGHTNESS;
+        return false;
+    }
+    return true;
 }
 
 /* Keep sorted in the order of importance. */
@@ -102,7 +80,9 @@ namespace light {
 ndk::ScopedAStatus Lights::setLightState(int id, const HwLightState& state) {
     switch(id) {
         case (int) LightType::BACKLIGHT:
-            handleBacklight(state);
+            if (!handleBacklight(state)) {
+                return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
+            }
             return ndk::ScopedAStatus::ok();
         default:
             return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);

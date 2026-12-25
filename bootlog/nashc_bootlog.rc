@@ -1,7 +1,11 @@
-# /metadata is mounted by first-stage init, before userdata and BPF loading.
-on early-init && property:ro.debuggable=1
+# /metadata is ready in first stage. The init trigger mounts pstore and
+# grants init access to its previous console before late-init.
+on late-init && property:ro.debuggable=1
     mkdir /metadata/nashc-bootlog 0700 root root
     restorecon_recursive /metadata/nashc-bootlog
+    rm /metadata/nashc-bootlog/console.tmp
+    copy /sys/fs/pstore/console-ramoops-0 /metadata/nashc-bootlog/console.tmp
+    chmod 0600 /metadata/nashc-bootlog/console.tmp
     start nashc_bootlog
 
 service nashc_bootlog /system_ext/bin/nashc_bootlog
@@ -13,3 +17,13 @@ service nashc_bootlog /system_ext/bin/nashc_bootlog
 
 on property:sys.boot_completed=1
     stop nashc_bootlog
+
+# ShutdownThread sets this before framework broadcasts and radio shutdown.
+# Keep the reason string out of the console. Reboots use this trigger too.
+on property:sys.shutdown.requested=* && property:ro.debuggable=1
+    write /dev/kmsg "nashc: Android framework shutdown requested"
+
+# Log the device shutdown order to the ramoops console only during shutdown.
+on shutdown && property:ro.debuggable=1
+    write /dev/kmsg "nashc: Android init entered shutdown"
+    write /sys/module/kernel/parameters/initcall_debug Y

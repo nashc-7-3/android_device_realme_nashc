@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+package {
+    default_applicable_licenses: ["nashc_mesa_licenses"],
+}
+
+license {
+    name: "nashc_mesa_licenses",
+    license_kinds: [
+        "SPDX-license-identifier-MIT",
+        "SPDX-license-identifier-Apache-2.0",
+        "SPDX-license-identifier-BSL-1.0",
+    ],
+    license_text: ["NOTICE"],
+}
+
+cc_defaults {
+    name: "nashc_mesa_defaults",
+    vendor: true,
+    compile_multilib: "64",
+    strip: { none: true },
+    stl: "none",
+}
+
+cc_prebuilt_library_shared {
+    name: "libgallium_dri",
+    defaults: ["nashc_mesa_defaults"],
+    srcs: ["libgallium_dri.so"],
+    shared_libs: ["libcutils", "liblog", "libsync", "libdrm", "libz"],
+}
+
+cc_prebuilt_library_shared {
+    name: "libEGL_panfrost",
+    defaults: ["nashc_mesa_defaults"],
+    relative_install_path: "egl",
+    srcs: ["libEGL_panfrost.so"],
+    shared_libs: [
+        "libcutils", "libhardware", "liblog", "libnativewindow", "libsync",
+        "libgallium_dri", "libdrm",
+    ],
+}
+
+cc_prebuilt_library_shared {
+    name: "libGLESv1_CM_panfrost",
+    defaults: ["nashc_mesa_defaults"],
+    relative_install_path: "egl",
+    srcs: ["libGLESv1_CM_panfrost.so"],
+    shared_libs: ["libgallium_dri"],
+}
+
+cc_prebuilt_library_shared {
+    name: "libGLESv2_panfrost",
+    defaults: ["nashc_mesa_defaults"],
+    relative_install_path: "egl",
+    srcs: ["libGLESv2_panfrost.so"],
+    shared_libs: ["libgallium_dri"],
+}
+
+cc_binary {
+    name: "nashc_gpu_probe",
+    system_ext_specific: true,
+    srcs: ["probe.cpp"],
+    init_rc: ["nashc_gpu_probe.rc"],
+    shared_libs: ["libbase", "libdl", "liblog", "libnativewindow", "libvndksupport"],
+    header_libs: ["libEGL_headers", "libGLESv2_headers"],
+    cflags: ["-Wall", "-Wextra", "-Werror"],
+}

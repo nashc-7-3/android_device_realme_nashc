@@ -39,9 +39,54 @@ static time_t uptime_seconds(void) {
     return now.tv_sec;
 }
 
+// A forced reset can leave the last shutdown in the ramoops console. Keep
+// just the shutdown tail, before another reboot replaces the console.
+static void save_shutdown(int dir, const char *path) {
+    int source = openat(dir, path, O_RDONLY | O_CLOEXEC | O_NOFOLLOW);
+    if (source < 0) return;
+    FILE *console = fdopen(source, "r");
+    if (!console) {
+        close(source);
+        return;
+    }
+    int fd = -1;
+    size_t total = 0;
+    char line[4096];
+    while (fgets(line, sizeof(line), console)) {
+        if (fd < 0) {
+            if (!strstr(line, "nashc: Android framework shutdown requested") &&
+                !strstr(line, "nashc: Android init entered shutdown") &&
+                !strstr(line, "nashc: Recovery init entered shutdown") &&
+                !strstr(line, "powerctl_shutdown_time_ms:") &&
+                !strstr(line, "shutdown: powering the modem off") &&
+                !strstr(line, "shutdown: early modem stop") &&
+                !strstr(line, "shutdown: platform modem stop fallback") &&
+                !strstr(line, "stop: modem queues drained before clock gating") &&
+                !strstr(line, "shutdown: modem stop complete") &&
+                !strstr(line, "MT6359 LPSD power-off requested")) continue;
+            fd = openat(dir, "shutdown.tmp", O_WRONLY | O_CREAT | O_TRUNC |
+                        O_CLOEXEC | O_NOFOLLOW, 0600);
+            if (fd < 0) break;
+        }
+        size_t len = strlen(line);
+        if (total + len > 512 * 1024 || write_all(fd, line, len)) {
+            total = 0;
+            break;
+        }
+        total += len;
+    }
+    if (fd >= 0) {
+        if (!total || ferror(console) || fsync(fd) ||
+            renameat(dir, "shutdown.tmp", dir, "shutdown.log"))
+            unlinkat(dir, "shutdown.tmp", 0);
+        close(fd);
+    }
+    fclose(console);
+}
+
 int main(int argc, char **argv) {
     // Optional paths allow testing capture and rotation on a host.
-    if (argc > 3) return 2;
+    if (argc > 4) return 2;
     const char *directory = argc > 1 ? argv[1] : "/metadata/nashc-bootlog";
     const char *source = argc > 2 ? argv[2] : "/dev/kmsg";
     int input = open(source, O_RDONLY | O_NONBLOCK | O_CLOEXEC | O_NOFOLLOW);
@@ -55,7 +100,12 @@ int main(int argc, char **argv) {
         close(input);
         return 1;
     }
-    // Only these two files belong to the logger. Never touch other metadata.
+    if (argc == 4) {
+        save_shutdown(dir, argv[3]);
+    } else {
+        save_shutdown(dir, "console.tmp");
+        unlinkat(dir, "console.tmp", 0);
+    }
     if (renameat(dir, "current.log", dir, "previous.log") && errno != ENOENT) {
         perror("nashc_bootlog: rotate");
         close(dir);

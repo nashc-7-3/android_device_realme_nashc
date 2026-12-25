@@ -1,0 +1,16 @@
+# Post-fs-data runs before zygote, SurfaceFlinger and bootanimation. The test
+# process does not load Android's EGL wrapper, so it does not need a default.
+on post-fs-data
+    start vendor.graphics.allocator
+    exec_start nashc_gpu_probe
+    setprop ro.hardware.egl ${sys.nashc.egl:-angle}
+
+on charger
+    setprop ro.hardware.egl angle
+
+service nashc_gpu_probe /system_ext/bin/nashc_gpu_probe
+    user system
+    group graphics
+    disabled
+    oneshot
+    timeout_period 8
