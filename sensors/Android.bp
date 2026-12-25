@@ -10,7 +10,7 @@ cc_library_shared {
         "oplus_virtual_sensors.cpp",
     ],
     include_dirs: [
-        "kernel/realme/nashc/include/uapi/oplus",
+        "device/realme/nashc/sensors/include",
     ],
     shared_libs: [
         "libcutils",
@@ -39,6 +39,15 @@ cc_library_shared {
         "libutils",
         "vendor.lineage.oplus_als-V1-ndk",
     ],
+    vendor: true,
+}
+
+cc_library_shared {
+    name: "sensors.nashc_iio",
+    srcs: ["iio_hal.cpp"],
+    cpp_std: "c++20",
+    shared_libs: ["libbase", "liblog"],
+    header_libs: ["libhardware_headers"],
     vendor: true,
 }
 
