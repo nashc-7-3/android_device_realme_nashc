@@ -9,19 +9,17 @@
         <!--headphone output-->
         <path name="headphone_output" value="turnon">
             <kctl name="DAC In Mux" value="Normal Path" />
-            <kctl name="HPL Mux" value="Audio Playback" />
-            <kctl name="HPR Mux" value="Audio Playback" />
+            <kctl name="HP Mux" value="Audio Playback" />
         </path>
         <path name="headphone_output" value="turnoff">
-            <kctl name="HPL Mux" value="Open" />
-            <kctl name="HPR Mux" value="Open" />
+            <kctl name="HP Mux" value="Open" />
         </path>
         <path name="HP_IMPEDANCE" value="turnon">
             <kctl name="DAC In Mux" value="Normal Path" />
-            <kctl name="HPL Mux" value="HP Impedance" />
+            <kctl name="HP Mux" value="HP Impedance" />
         </path>
         <path name="HP_IMPEDANCE" value="turnoff">
-            <kctl name="HPL Mux" value="Open" />
+            <kctl name="HP Mux" value="Open" />
         </path>
         <!--receiver output-->
         <path name="receiver_output" value="turnon">
@@ -47,13 +45,11 @@
         <!--headhpone_speaker output-->
         <path name="headphoneSpeaker_output" value="turnon">
             <kctl name="DAC In Mux" value="Normal Path" />
-            <kctl name="HPL Mux" value="Audio Playback" />
-            <kctl name="HPR Mux" value="Audio Playback" />
+            <kctl name="HP Mux" value="Audio Playback" />
             <kctl name="LOL Mux" value="Playback" />
         </path>
         <path name="headphoneSpeaker_output" value="turnoff">
-            <kctl name="HPL Mux" value="Open" />
-            <kctl name="HPR Mux" value="Open" />
+            <kctl name="HP Mux" value="Open" />
             <kctl name="LOL Mux" value="Open" />
         </path>
         <!--external_speaker output-->
@@ -1265,8 +1261,7 @@
             <kctl name="ADDA_UL_Mux" value="MTKAIF" />
             <kctl name="ADDA_CH34_UL_Mux" value="MTKAIF" />
             <kctl name="LOL Mux" value="Open" />
-            <kctl name="HPL Mux" value="Open" />
-            <kctl name="HPR Mux" value="Open" />
+            <kctl name="HP Mux" value="Open" />
             <kctl name="RCV Mux" value="Open" />
             <kctl name="ADC_L_Mux" value="Idle" />
             <kctl name="ADC_R_Mux" value="Idle" />

@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+cc_library_headers {
+    name: "nashc_primary_audio_routes",
+    vendor: true,
+    export_include_dirs: ["include"],
+}

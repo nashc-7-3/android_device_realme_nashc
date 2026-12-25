@@ -1,3 +1,4 @@
+ifneq ($(TARGET_2ND_ARCH),)
 LOCAL_PATH := $(call my-dir)
 
 include $(CLEAR_VARS)
@@ -35,3 +36,4 @@ LOCAL_SHARED_LIBRARIES := \
     libhardware
 
 include $(BUILD_EXECUTABLE)
+endif
