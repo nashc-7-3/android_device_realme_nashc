@@ -1,0 +1,8 @@
+# Started directly from init.mt6785.rc after mount_all --early.
+service vendor.nashc-modem /vendor/bin/nashc_modemd
+    class core
+    user system
+    group system radio
+    stdio_to_kmsg
+    disabled
+    oneshot
