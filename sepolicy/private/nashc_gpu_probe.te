@@ -1,0 +1,8 @@
+type nashc_gpu_probe, domain, coredomain;
+type nashc_gpu_probe_exec, exec_type, system_file_type, file_type;
+system_internal_prop(nashc_egl_prop)
+init_daemon_domain(nashc_gpu_probe)
+binder_use(nashc_gpu_probe)
+hal_client_domain(nashc_gpu_probe, hal_graphics_allocator)
+gpu_sphal_use(nashc_gpu_probe)
+set_prop(nashc_gpu_probe, nashc_egl_prop)

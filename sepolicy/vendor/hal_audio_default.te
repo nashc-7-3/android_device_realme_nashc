@@ -4,3 +4,4 @@ set_prop(hal_audio_default, system_oplus_audio_prop)
 set_prop(hal_audio_default, vendor_audio_tuning_prop)
 
 allow hal_audio_default persist_data_file:dir { search };
+allow hal_audio_default ccci_aud_device:chr_file { rw_file_perms map };

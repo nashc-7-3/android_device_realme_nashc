@@ -1,0 +1,2 @@
+r_dir_file(hal_camera_default, sysfs_leds)
+allow hal_camera_default sysfs_leds:file w_file_perms;

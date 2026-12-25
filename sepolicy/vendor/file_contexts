@@ -2,6 +2,7 @@
 /(vendor|system/vendor)/bin/hw/android\.hardware\.audio\.service_32                                                    u:object_r:hal_audio_default_exec:s0
 
 # Camera
+/(vendor|system/vendor)/bin/hw/android\.hardware\.camera\.provider-service\.nashc_torch                                 u:object_r:hal_camera_default_exec:s0
 /data/vendor/camera_update(/.*)?                                                                                       u:object_r:vendor_camera_update_data_file:s0
 /mnt/vendor/persist/camera(/.*)?                                                                                       u:object_r:persist_camera_file:s0
 /(odm|vendor/odm)/bin/hw/vendor\.oplus\.hardware\.engcamera@1\.0-service                                               u:object_r:mtk_hal_camera_exec:s0
@@ -10,8 +11,17 @@
 /dev/oplus_chg                                                                                                         u:object_r:oplus_charger_device:s0
 /(odm|vendor/odm)/bin/hw/vendor\.oplus\.hardware\.charger@1\.0-service                                                 u:object_r:hal_charger_oplus_exec:s0
 
-# Display
+# Display / Graphics
 /dev/oplus_display                                                                                                     u:object_r:oplus_display_device:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.composer\.hwc3-service\.drm                                          u:object_r:hal_graphics_composer_default_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.graphics\.allocator-service\.minigbm                                 u:object_r:hal_graphics_allocator_default_exec:s0
+/(vendor|system/vendor)/lib64/hw/mapper\.minigbm\.so                                                                   u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libminigbm_gralloc\.so                                                                   u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libminigbm_gralloc4_utils\.so                                                            u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/hw/vulkan\.pastel\.so                                                                    u:object_r:same_process_hal_file:s0
+
+# Security (software KeyMint)
+/(vendor|system/vendor)/bin/hw/android\.hardware\.security\.keymint-service\.nonsecure                                 u:object_r:hal_keymint_default_exec:s0
 
 # Light
 /(vendor|system/vendor)/bin/hw/android\.hardware\.light-service\.nashc                                                 u:object_r:hal_light_default_exec:s0
@@ -53,3 +63,8 @@
 
 # Vibrator
 /vendor/bin/hw/android\.hardware\.vibrator-service\.mediatek                                                           u:object_r:hal_vibrator_default_exec:s0
+
+/vendor/bin/nashc_modemd                 u:object_r:nashc_modem_exec:s0
+/vendor/bin/hw/android\.hardware\.radio\.modem-service\.nashc    u:object_r:hal_radio_default_exec:s0
+/dev/wwan0at0                            u:object_r:radio_device:s0
+/mnt/vendor/nashc-modem(/.*)?            u:object_r:nashc_modem_tmpfs:s0

@@ -1,0 +1,2 @@
+mapper/minigbm                                                                                                         u:object_r:hal_graphics_mapper_service:s0
+android.hardware.camera.provider.ICameraProvider/external/0                                                             u:object_r:hal_camera_service:s0

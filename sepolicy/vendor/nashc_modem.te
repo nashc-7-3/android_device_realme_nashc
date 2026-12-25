@@ -1,0 +1,25 @@
+# CCCI requests are served from a new private tmpfs snapshot at each boot.
+type nashc_modem, domain;
+type nashc_modem_exec, exec_type, vendor_file_type, file_type;
+type nashc_modem_tmpfs, file_type;
+init_daemon_domain(nashc_modem)
+userdebug_or_eng(`
+  allow nashc_modem kmsg_debug_device:chr_file write;
+')
+allow nashc_modem ccci_device:chr_file { open read write getattr };
+allow nashc_modem sysfs:dir r_dir_perms;
+allow nashc_modem sysfs:file r_file_perms;
+allow nashc_modem sysfs:lnk_file r_file_perms;
+allow nashc_modem sysfs_ccci:dir search;
+allow nashc_modem sysfs_ccci:file r_file_perms;
+allow nashc_modem mnt_vendor_file:dir { search getattr };
+allow nashc_modem { nvdata_file nvcfg_file protect_f_data_file protect_s_data_file vendor_fw_file }:dir r_dir_perms;
+allow nashc_modem { nvdata_file nvcfg_file protect_f_data_file protect_s_data_file vendor_fw_file }:file r_file_perms;
+allow nashc_modem { nvdata_file nvcfg_file protect_f_data_file protect_s_data_file vendor_fw_file }:lnk_file getattr;
+allow nashc_modem tmpfs:filesystem getattr;
+allow nashc_modem nashc_modem_tmpfs:dir create_dir_perms;
+allow nashc_modem nashc_modem_tmpfs:file create_file_perms;
+allow nashc_modem_tmpfs tmpfs:filesystem associate;
+allow vendor_init nashc_modem_tmpfs:dir create_dir_perms;
+allow init nashc_modem_tmpfs:dir mounton;
+get_prop(nashc_modem, vendor_mtk_tel_switch_prop)

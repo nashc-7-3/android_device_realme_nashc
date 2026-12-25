@@ -1,0 +1,1 @@
+genfscon sysfs /module/kernel/parameters/initcall_debug u:object_r:sysfs_nashc_shutdown_trace:s0

@@ -1,10 +1,13 @@
 type nashc_bootlog, domain, coredomain;
 type nashc_bootlog_exec, exec_type, system_file_type, file_type;
 type nashc_bootlog_metadata_file, file_type;
+type sysfs_nashc_shutdown_trace, fs_type, sysfs_type;
 init_daemon_domain(nashc_bootlog)
 
 userdebug_or_eng(`
   allow init nashc_bootlog_metadata_file:dir create_dir_perms;
+  allow init nashc_bootlog_metadata_file:file create_file_perms;
+  allow init sysfs_nashc_shutdown_trace:file w_file_perms;
   allow nashc_bootlog kmsg_device:chr_file r_file_perms;
   allow nashc_bootlog self:global_capability2_class_set syslog;
   allow nashc_bootlog kernel:system syslog_read;

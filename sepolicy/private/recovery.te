@@ -1,0 +1,4 @@
+# Mainline UDC state replaces the legacy android_usb node in recovery.
+recovery_only(`
+  r_dir_file(recovery, sysfs_udc)
+')

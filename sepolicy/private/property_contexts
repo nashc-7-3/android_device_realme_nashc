@@ -1,3 +1,12 @@
+sys.nashc.egl u:object_r:nashc_egl_prop:s0 exact enum panfrost angle
+
+# Recovery display
+ro.recovery.ui.brightness_file u:object_r:recovery_config_prop:s0 exact string
+ro.recovery.ui.max_brightness_file u:object_r:recovery_config_prop:s0 exact string
+ro.recovery.ui.bl_power_file u:object_r:recovery_config_prop:s0 exact string
+ro.recovery.ui.brightness_normal_percent u:object_r:recovery_config_prop:s0 exact int
+ro.recovery.ui.brightness_dimmed_percent u:object_r:recovery_config_prop:s0 exact int
+
 # Camera
 oplus.camera.                u:object_r:exported_system_prop:s0
 persist.sys.camera.log.      u:object_r:exported_system_prop:s0

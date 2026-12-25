@@ -1,4 +1,5 @@
-# Sensors
+# Bring-up services
+/(system_ext|system/system_ext)/bin/nashc_gpu_probe u:object_r:nashc_gpu_probe_exec:s0
 /(system_ext|system/system_ext)/bin/nashc_bootlog u:object_r:nashc_bootlog_exec:s0
 /metadata/nashc-bootlog(/.*)? u:object_r:nashc_bootlog_metadata_file:s0
 
