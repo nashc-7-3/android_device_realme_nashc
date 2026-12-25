@@ -1175,10 +1175,7 @@ vendor/lib64/vendor.mediatek.hardware.nvram@1.1.so
 
 # Radio
 odm/lib64/vendor.oplus.hardware.appradio@1.0.so
-vendor/bin/ccci_mdinit
-vendor/bin/ccci_rpcd
 vendor/bin/gsm0710muxd
-vendor/bin/hw/mtkfusionrild
 vendor/bin/muxreport
 vendor/etc/ecc_list_OP01.xml
 vendor/etc/ecc_list_OP02.xml
@@ -1191,9 +1188,6 @@ vendor/etc/ecc_list_OP236.xml
 vendor/etc/ecc_list_preference.xml
 vendor/etc/ecc_list.xml
 vendor/etc/init/gsm0710muxd.rc
-vendor/etc/init/init.cccimdinit.rc
-vendor/etc/init/init.cccirpcd.rc
-vendor/etc/init/mtkrild.rc
 vendor/etc/init/muxreport.rc
 vendor/etc/special_pws_channel.xml
 vendor/etc/vendor-apns-conf.xml

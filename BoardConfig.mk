@@ -21,10 +21,8 @@ TARGET_2ND_CPU_ABI := armeabi-v7a
 TARGET_2ND_CPU_ABI2 := armeabi
 TARGET_2ND_CPU_VARIANT := cortex-a55
 
-# Enable 64-bit for non-zygote.
+# Enable 32-bit vendor binaries while keeping Zygote 64-bit only
 ZYGOTE_FORCE_64 := true
-
-# Force any prefer32 targets to be compiled as 64 bit.
 IGNORE_PREFER32_ON_DEVICE := true
 
 # Assert
@@ -48,11 +46,23 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_RAMDISK_USE_LZ4 := true
 
 BOARD_KERNEL_CMDLINE := bootopt=64S3,32N2,64N2
+BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
 BOARD_KERNEL_CMDLINE += androidboot.init_fatal_reboot_target=recovery
 BOARD_KERNEL_CMDLINE += printk.devkmsg=on
-BOARD_KERNEL_CMDLINE += init_on_alloc=1
+BOARD_KERNEL_CMDLINE += panic=10
+BOARD_KERNEL_CMDLINE += loglevel=7
+BOARD_KERNEL_CMDLINE += clk_ignore_unused
+BOARD_KERNEL_CMDLINE += pd_ignore_unused
+# Ramoops ends during deep suspend on RMX3085. Keep screen-off idle on s2idle.
+BOARD_KERNEL_CMDLINE += mem_sleep_default=s2idle
+BOARD_KERNEL_CMDLINE += ramoops.record_size=0x40000
+BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware
+BOARD_KERNEL_CMDLINE += rosemary_ccci.stop_after=m4
+# Stock 20730 camera table places the front IMX471 on CSI port 0.
+BOARD_KERNEL_CMDLINE += mtk_seninf.csi_port=0 mtk_seninf.scan_ports=0 mtk_seninf.probe_sensors=0
 
-BOARD_MKBOOTIMG_ARGS := --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
+BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET)
+BOARD_MKBOOTIMG_ARGS += --ramdisk_offset $(BOARD_RAMDISK_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --tags_offset $(BOARD_KERNEL_TAGS_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --dtb_offset $(BOARD_DTB_OFFSET)
 BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
@@ -62,9 +72,9 @@ BOARD_MKBOOTIMG_ARGS += --board ""
 TARGET_SCREEN_DENSITY := 440
 BOARD_EGL_CFG := $(DEVICE_PATH)/configs/egl.cfg
 
-# DTBO
-BOARD_KERNEL_SEPARATED_DTBO := true
-BOARD_INCLUDE_RECOVERY_DTBO := true
+# DTBO (device dtbo partition carries stock overlay; leave recovery_dtbo unset unless embedding)
+# BOARD_KERNEL_SEPARATED_DTBO := true
+# BOARD_INCLUDE_RECOVERY_DTBO := true
 
 # HIDL
 DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/manifest.xml
@@ -117,10 +127,16 @@ TARGET_BOARD_PLATFORM := mt6785
 BOARD_HAS_MTK_HARDWARE := true
 
 # Recovery
-TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
+TARGET_RECOVERY_PIXEL_FORMAT := BGRX_8888
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/init/fstab.mt6785
+TARGET_RECOVERY_UI_BRIGHTNESS_FILE := /sys/class/backlight/ams643xy04/brightness
+TARGET_RECOVERY_UI_MAX_BRIGHTNESS_FILE := /sys/class/backlight/ams643xy04/max_brightness
+TARGET_RECOVERY_UI_BL_POWER_FILE := /sys/class/backlight/ams643xy04/bl_power
+TARGET_RECOVERY_UI_BRIGHTNESS_NORMAL := 25
+TARGET_RECOVERY_UI_BRIGHTNESS_DIMMED := 5
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
+BOARD_USES_FULL_RECOVERY_IMAGE := true
 
 # Releasetools
 TARGET_RELEASETOOLS_EXTENSIONS := $(DEVICE_PATH)
@@ -144,7 +160,7 @@ SOONG_CONFIG_NAMESPACES += OPLUS_LINEAGE_TOUCH_HAL
 SOONG_CONFIG_OPLUS_LINEAGE_TOUCH_HAL := INCLUDE_DIR
 SOONG_CONFIG_OPLUS_LINEAGE_TOUCH_HAL_INCLUDE_DIR := $(DEVICE_PATH)/touch/include
 
-# Verified Boot
+# Verified Boot (AVB hash/hashtree footers with testkey and hashtree verification disabled)
 BOARD_AVB_ENABLE := true
 BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --set_hashtree_disabled_flag
 BOARD_AVB_ALGORITHM := SHA256_RSA2048
@@ -157,9 +173,9 @@ BOARD_AVB_BOOT_ROLLBACK_INDEX_LOCATION := 3
 BOARD_AVB_BOOT_ADD_HASH_FOOTER_ARGS += --rollback_index 0 --rollback_index_location 3
 BOARD_AVB_RECOVERY_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem
 BOARD_AVB_RECOVERY_ALGORITHM := SHA256_RSA2048
-BOARD_AVB_RECOVERY_ROLLBACK_INDEX := 1
+BOARD_AVB_RECOVERY_ROLLBACK_INDEX := 0
 BOARD_AVB_RECOVERY_ROLLBACK_INDEX_LOCATION := 1
-BOARD_AVB_RECOVERY_ADD_HASH_FOOTER_ARGS += --rollback_index 1 --rollback_index_location 1
+BOARD_AVB_RECOVERY_ADD_HASH_FOOTER_ARGS += --rollback_index 0 --rollback_index_location 1
 
 BOARD_AVB_VBMETA_SYSTEM := product system system_ext
 BOARD_AVB_VBMETA_SYSTEM_KEY_PATH := external/avb/test/data/testkey_rsa2048.pem

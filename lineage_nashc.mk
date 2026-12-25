@@ -4,14 +4,20 @@
 #
 
 # Inherit from those products. Most specific first.
-$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
+ZYGOTE_FORCE_64 := true
+$(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Inherit from device makefile.
 $(call inherit-product, device/realme/nashc/device.mk)
 
 # Inherit some common LineageOS stuff.
+WITH_ADB_INSECURE := true
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+
+# Keep the normal, authenticated ADB defaults for mainline userdebug builds.
+# add_json_bool in build/make/common/json.mk treats even "false" as true.
+PRODUCT_NOT_DEBUGGABLE_IN_USERDEBUG :=
 
 # Override the inherited ART default: this 4.19 kernel has no userfaultfd.
 PRODUCT_ENABLE_UFFD_GC := false

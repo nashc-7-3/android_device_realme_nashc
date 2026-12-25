@@ -3,46 +3,25 @@
    SPDX-License-Identifier: Apache-2.0
 -->
 <manifest version="4.0" type="device" target-level="7">
-    <hal format="hidl">
-        <name>android.hardware.audio</name>
-        <transport>hwbinder</transport>
-        <fqname>@7.0::IDevicesFactory/default</fqname>
+    <hal format="aidl">
+        <name>android.hardware.camera.provider</name>
+        <version>1</version>
+        <fqname>ICameraProvider/external/0</fqname>
     </hal>
-    <hal format="hidl">
-        <name>android.hardware.audio.effect</name>
-        <transport>hwbinder</transport>
-        <fqname>@7.0::IEffectsFactory/default</fqname>
-    </hal>
+    <!-- Disabled for mainline bring-up (requires WMT/connsys /dev/stpbt driver)
     <hal format="hidl">
         <name>android.hardware.bluetooth</name>
         <transport>hwbinder</transport>
         <fqname>@1.1::IBluetoothHci/default</fqname>
     </hal>
+    -->
+    <!-- Disabled for mainline bring-up (requires HIDL graphics.allocator@4.0 / MTK ION)
     <hal format="hidl">
         <name>android.hardware.camera.provider</name>
         <transport>hwbinder</transport>
         <fqname>@2.6::ICameraProvider/internal/0</fqname>
     </hal>
-    <hal format="hidl">
-        <name>android.hardware.graphics.allocator</name>
-        <transport>hwbinder</transport>
-        <fqname>@4.0::IAllocator/default</fqname>
-    </hal>
-    <hal format="hidl">
-        <name>android.hardware.graphics.composer</name>
-        <transport>hwbinder</transport>
-        <fqname>@2.3::IComposer/default</fqname>
-    </hal>
-    <hal format="hidl">
-        <name>android.hardware.graphics.mapper</name>
-        <transport arch="64">passthrough</transport>
-        <fqname>@4.0::IMapper/default</fqname>
-    </hal>
-    <hal format="hidl">
-        <name>android.hardware.keymaster</name>
-        <transport>hwbinder</transport>
-        <fqname>@4.0::IKeymasterDevice/default</fqname>
-    </hal>
+    -->
     <hal format="hidl" override="true">
         <name>android.hardware.radio</name>
         <transport>hwbinder</transport>
@@ -83,11 +62,14 @@
         <transport>hwbinder</transport>
         <fqname>@1.0::ISensors/default</fqname>
     </hal>
+    <!-- Disabled for mainline bring-up (using AIDL audio HAL without soundtrigger HAL)
     <hal format="hidl">
         <name>android.hardware.soundtrigger</name>
         <transport>hwbinder</transport>
         <fqname>@2.3::ISoundTriggerHw/default</fqname>
     </hal>
+    -->
+    <!-- Disabled for mainline bring-up (camerahalserver disabled)
     <hal format="hidl">
         <name>vendor.mediatek.hardware.camera.atms</name>
         <transport>hwbinder</transport>
@@ -108,11 +90,7 @@
         <transport>hwbinder</transport>
         <fqname>@1.0::IPostDevice/internal/0</fqname>
     </hal>
-    <hal format="hidl">
-        <name>vendor.mediatek.hardware.composer_ext</name>
-        <transport>hwbinder</transport>
-        <fqname>@1.0::IComposerExt/default</fqname>
-    </hal>
+    -->
     <hal format="hidl">
         <name>vendor.mediatek.hardware.mms</name>
         <transport>hwbinder</transport>
@@ -165,15 +143,5 @@
         <name>vendor.mediatek.hardware.videotelephony</name>
         <transport>hwbinder</transport>
         <fqname>@1.0::IVideoTelephony/default</fqname>
-    </hal>
-
-    <hal format="hidl">
-        <name>android.hardware.gatekeeper</name>
-        <transport>hwbinder</transport>
-        <version>1.0</version>
-        <interface>
-            <name>IGatekeeper</name>
-            <instance>default</instance>
-        </interface>
     </hal>
 </manifest>

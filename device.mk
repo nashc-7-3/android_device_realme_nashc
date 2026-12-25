@@ -6,7 +6,11 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/non_ab_device.mk)
 
 # Capture early kernel messages without relying on retained RAM or userdata.
-PRODUCT_PACKAGES_DEBUG += nashc_bootlog
+PRODUCT_PACKAGES_DEBUG += nashc_bootlog tinyplay2 tinycap2 tinymix2
+
+# Mainline MD1 file service & board RPC (muxd, mtkfusionrild & VoLTE run natively).
+PRODUCT_PACKAGES += \
+    nashc_modemd
 
 # Installs gsi keys into ramdisk, to boot a developer GSI with verified boot.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/developer_gsi_keys.mk)
@@ -17,29 +21,27 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-4096-dalvik-heap.mk)
 # Project ID Quota
 $(call inherit-product, $(SRC_TARGET_DIR)/product/emulated_storage.mk)
 
-# Audio
-PRODUCT_PACKAGES += \
-    android.hardware.audio@7.0-impl:32 \
-    android.hardware.audio.effect@7.0-impl:32 \
-    android.hardware.audio.service_32
+# Audio (pure 64-bit bring-up using AIDL example APEX)
+$(call soong_config_set,aidl_audio,primary_route_headers,//device/realme/nashc:nashc_primary_audio_routes)
+$(call inherit-product, hardware/interfaces/audio/aidl/default/audio_effects.mk)
 
 PRODUCT_PACKAGES += \
-    audio.bluetooth.default:32 \
-    android.hardware.bluetooth.audio-impl:32
-
-PRODUCT_PACKAGES += \
-    libdynproc:32 \
-    libhapticgenerator:32
-
-PRODUCT_PACKAGES += \
-    MtkInCallService
+    com.android.hardware.audio \
+    MtkInCallService \
+    android.hardware.bluetooth-service.default
 
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/audio/,$(TARGET_COPY_OUT_VENDOR)/etc)
 
+# Linux requests firmware from /vendor/firmware after the AFE has probed.
 PRODUCT_COPY_FILES += \
-    frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration.xml \
-    frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
+    vendor/realme/nashc/proprietary/odm/firmware/aw88264/aw882xx_spk_reg.bin:$(TARGET_COPY_OUT_VENDOR)/firmware/aw88264/aw882xx_spk_reg.bin
+
+# Stock RMX3085 SCP firmware for sensor-hub bring-up.
+PRODUCT_COPY_FILES += \
+    vendor/realme/nashc/radio/scp.img:$(TARGET_COPY_OUT_VENDOR)/firmware/mediatek/mt6785/scp-ext.img
+
+PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml
 
 # Boot animation
@@ -51,10 +53,23 @@ PRODUCT_COPY_FILES += \
     system/core/libprocessgroup/profiles/cgroups_30.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
     system/core/libprocessgroup/profiles/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
-# Display
+# Keep ANGLE/SwiftShader available if Panfrost cannot render to a minigbm buffer.
+PRODUCT_REQUIRES_INSECURE_EXECMEM_FOR_SWIFTSHADER := true
+
 PRODUCT_PACKAGES += \
-    android.hardware.graphics.composer@2.3-service \
-    android.hardware.memtrack-service.mediatek
+    android.hardware.composer.hwc3-service.drm \
+    android.hardware.graphics.allocator-service.minigbm \
+    mapper.minigbm \
+    gralloc.minigbm \
+    nashc_gpu_probe \
+    libgallium_dri \
+    libEGL_panfrost \
+    libGLESv1_CM_panfrost \
+    libGLESv2_panfrost \
+    libEGL_angle \
+    libGLESv1_CM_angle \
+    libGLESv2_angle \
+    vulkan.pastel
 
 # DRM
 PRODUCT_PACKAGES += \
@@ -67,16 +82,16 @@ PRODUCT_BUILD_SUPER_PARTITION := false
 PRODUCT_PACKAGES += \
     fastbootd
 
-# Fingerprint
-PRODUCT_PACKAGES += \
-    android.hardware.biometrics.fingerprint@2.3-service.oplus
+# Fingerprint (disabled for mainline bring-up until FP kernel driver is ported)
+# PRODUCT_PACKAGES += \
+#     android.hardware.biometrics.fingerprint@2.3-service.oplus
 
 $(call soong_config_set,surfaceflinger,udfps_lib,//hardware/oplus:libudfps_extension.oplus)
 
-# Gatekeeper
+# Gatekeeper & KeyMint (software/nonsecure for mainline bring-up without Trustonic)
 PRODUCT_PACKAGES += \
-    android.hardware.gatekeeper@1.0-impl \
-    android.hardware.gatekeeper@1.0-service
+    com.android.hardware.gatekeeper.nonsecure \
+    android.hardware.security.keymint-service.nonsecure
 
 # Health
 PRODUCT_PACKAGES += \
@@ -98,10 +113,14 @@ $(call inherit-product, hardware/oplus/oplus-fwk/oplus-fwk.mk)
 
 # Lights
 PRODUCT_PACKAGES += \
-    android.hardware.light-service.nashc
+    android.hardware.light-service.nashc \
+    android.hardware.camera.provider-V1-external-service
 
-# ION allocator used by the legacy MediaTek kernel.
-$(call soong_config_set_bool,libion,legacy_impl,true)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/external_camera_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/external_camera_config.xml
+
+# Mainline kernel uses dma-buf heaps (/dev/dma_heap) rather than legacy ION.
+$(call soong_config_set_bool,libion,legacy_impl,false)
 
 # Lineage Health
 PRODUCT_PACKAGES += \
@@ -110,13 +129,13 @@ PRODUCT_PACKAGES += \
 $(call soong_config_set,lineage_health,charging_control_charging_path,/sys/class/oplus_chg/battery/mmi_charging_enable)
 $(call soong_config_set_bool,lineage_health,charging_control_supports_bypass,false)
 
-# LiveDisplay
-PRODUCT_PACKAGES += \
-    vendor.lineage.livedisplay-service.sysfs
-
-$(call soong_config_set_bool,livedisplay_sysfs,enable_af,false)
-$(call soong_config_set_bool,livedisplay_sysfs,enable_se,true)
-$(call soong_config_set,livedisplay_sysfs,se_path,/sys/kernel/oplus_display/hbm)
+# LiveDisplay (disabled for mainline bring-up until mtk-drm exposes /sys/kernel/oplus_display/hbm)
+# PRODUCT_PACKAGES += \
+#     vendor.lineage.livedisplay-service.sysfs
+#
+# $(call soong_config_set_bool,livedisplay_sysfs,enable_af,false)
+# $(call soong_config_set_bool,livedisplay_sysfs,enable_se,true)
+# $(call soong_config_set,livedisplay_sysfs,se_path,/sys/kernel/oplus_display/hbm)
 
 PRODUCT_COPY_FILES += \
     $(call find-copy-subdir-files,*,$(LOCAL_PATH)/configs/seccomp/,$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy) \
@@ -169,7 +188,8 @@ PRODUCT_PACKAGES += \
     TetheringResOverlayNashc \
     WifiResOverlayNashc
 
-# Face Unlock (Sense)
+# Face Unlock (Sense - optional, requires packages/apps/FaceUnlock)
+ifeq ($(WITH_FACE_UNLOCK),true)
 PRODUCT_PACKAGES += \
     FaceUnlock \
     FaceUnlockOverlay
@@ -179,17 +199,14 @@ PRODUCT_SYSTEM_EXT_PROPERTIES += \
 
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.biometrics.face.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/android.hardware.biometrics.face.xml
+endif
 
 # Permissions
 PRODUCT_COPY_FILES += \
-    frameworks/native/data/etc/android.hardware.audio.low_latency.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.low_latency.xml \
-    frameworks/native/data/etc/android.hardware.bluetooth_le.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth_le.xml \
-    frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
     frameworks/native/data/etc/android.hardware.camera.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.xml \
     frameworks/native/data/etc/android.hardware.camera.flash-autofocus.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.flash-autofocus.xml \
     frameworks/native/data/etc/android.hardware.camera.front.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.camera.front.xml \
     frameworks/native/data/etc/android.hardware.faketouch.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.faketouch.xml \
-    frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml \
     frameworks/native/data/etc/android.hardware.location.gps.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.location.gps.xml \
     frameworks/native/data/etc/android.hardware.opengles.aep.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.opengles.aep.xml \
     frameworks/native/data/etc/android.hardware.sensor.accelerometer.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.accelerometer.xml \
@@ -200,8 +217,7 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepcounter.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepdetector.xml \
     frameworks/native/data/etc/android.hardware.se.omapi.uicc.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.se.omapi.uicc.xml \
-    frameworks/native/data/etc/android.hardware.telephony.gsm.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.gsm.xml \
-    frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml \
+    $(LOCAL_PATH)/configs/permissions/nashc-modem.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/nashc-modem.xml \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.distinct.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.distinct.xml \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.xml \
@@ -268,7 +284,7 @@ PRODUCT_PACKAGES += \
     vendor.lineage.oplus_als.service \
     android.hardware.sensors@1.0-service \
     android.hardware.sensors@1.0-impl:64 \
-    sensors.als_wrapper:64 \
+    sensors.nashc_iio:64 \
     sensors.oplus_virtual:64 \
     sensors.udfps:64
 
@@ -290,9 +306,9 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/mediatek/libmtkperf_client \
     hardware/oplus
 
-# Sound Trigger
-PRODUCT_PACKAGES += \
-    android.hardware.soundtrigger@2.3-impl
+# Sound Trigger (disabled for mainline AIDL audio bring-up)
+# PRODUCT_PACKAGES += \
+#     android.hardware.soundtrigger@2.3-impl
 
 # Thermal
 PRODUCT_PACKAGES += \

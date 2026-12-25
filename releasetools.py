@@ -58,6 +58,8 @@ def OTA_InstallBegin(info):
       FlashImage(info, image, BLOCK_DEV_PATH + part)
 
 def OTA_InstallEnd(info):
+  namelist = set(info.input_zip.namelist())
   for image, part in ADDITIONAL_IMAGES.items():
-    AddImage(info, "IMAGES/", image)
-    FlashImage(info, image, BLOCK_DEV_PATH + part)
+    if "IMAGES/" + image in namelist:
+      AddImage(info, "IMAGES/", image)
+      FlashImage(info, image, BLOCK_DEV_PATH + part)

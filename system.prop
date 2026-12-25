@@ -1,6 +1,3 @@
-# BPF interfaces backported from the 5.10 networking ABI
-ro.bpf.kver_override=5.10.239
-
 # HWUI
 debug.hwui.skia_tracing_enabled=false
 debug.hwui.skia_use_perfetto_track_events=false

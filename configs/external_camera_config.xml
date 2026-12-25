@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ExternalCamera>
+    <Provider>
+        <ignore/>
+    </Provider>
+    <Device>
+        <MaxJpegBufferSize bytes="3145728"/>
+        <FpsList>
+            <Limit width="1928" height="1088" fpsBound="30.0"/>
+            <Limit width="1928" height="1224" fpsBound="30.0"/>
+        </FpsList>
+        <Orientation degree="270"/>
+    </Device>
+</ExternalCamera>
